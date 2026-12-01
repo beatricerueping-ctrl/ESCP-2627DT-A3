@@ -28,7 +28,25 @@ GitHub Pages serves static files and cannot run the optional AI endpoint. The cu
 
 Stop the server with Ctrl+C. Keep it running while using the app. `PORT` and `HOST` environment variables can change the listening port/address. The server serves only `public/`, not repository documents.
 
-Browsers that support it can use their Install / Add to Dock / Create shortcut menu to open Shelf Life in its own window. Installation support varies by browser; the local server must still be running. Offline operation is not implemented.
+Browsers that support it can use their Install / Add to Dock / Create shortcut menu to open Shelf Life in its own window. Installation support varies by browser. The offline copy described below also works with the local server stopped, as long as the app was opened from it once.
+
+## Use offline (same device)
+
+Staff can log products without internet on a device that has opened the app online before.
+
+1. **Prepare while online.** Open the website (for GitHub Pages: `https://beatricerueping-ctrl.github.io/ESCP-2627DT-A3/`) and wait until the message “Shelf Life is now saved for offline use on this device.” appears. Optionally install the app or add it to the Home Screen; this also makes the browser less likely to clear its data.
+2. **Use without internet.** Later, close the app, then reopen it without a connection, using the same address, bookmark or installed icon, in the same browser. Log in, choose **Scan a Product**, take a photo, complete the freshness check and **Save & Monitor Product**.
+3. **Check after a reload.** Saved products and their photos stay in this browser and remain after reloading or restarting while offline.
+
+What changes offline:
+
+- Brand fonts are replaced by system fonts.
+- The customer store map is unavailable; the store list still works.
+- Nothing is uploaded or synchronized, online or offline: records stay on the device where they were created.
+- The offline copy refreshes itself the next time the app is opened online after a new version is deployed.
+- If the browser's storage is full, saving shows an error instead of losing the record silently. Remove old product photos in **Settings → Privacy & Data** and save again.
+
+Offline use needs HTTPS or `localhost` and a browser with service workers (current Chrome, Edge, Safari or Firefox). Private/incognito windows may discard the offline copy and records when closed. Clearing site data removes records, photos and the offline copy.
 
 ## Photograph goods
 
@@ -73,13 +91,19 @@ Live AI still needs a configured key and an end-to-end provider check. The autom
 - Data and photos remain in this browser's local storage. They do not synchronize between computers or phones, and clearing site data deletes them. Storage is limited; this is not a durable production photo archive.
 - Demo accounts are public fixtures, not secure authentication. Do not deploy for real store operations with these accounts.
 - Photos cannot establish food safety or extend use-by dates. AI observations are suggestions, never staff condition confirmations.
-- Maps require Leaflet from `cdnjs.cloudflare.com`; fonts use `fonts.googleapis.com` and `fonts.gstatic.com`. If unavailable, the store list and system fonts still work.
+- Maps require Leaflet from `cdnjs.cloudflare.com`; fonts use `fonts.googleapis.com` and `fonts.gstatic.com`. These are not stored for offline use. If unavailable, the store list and system fonts still work.
+- Offline support covers the same device only. There is no background sync and no shared record between devices.
 - The example's pricing and approval rules are retained for this camera iteration. They differ from the 30% cap and phase rules in `product_multi_retailer.md`; reconciling those specifications is a separate feature task. Existing example figures and offers are demos.
 
 ## Validation
 
-`npm test` runs server checks. Browser camera tests use Python Playwright: install `tests/requirements.txt`, run `python -m playwright install chromium`, then `python tests/test_camera.py`. Set `CHROMIUM_PATH` to an existing Chromium executable if needed.
+`npm test` runs server checks. It also checks that every local file loaded by `index.html` is listed in the service worker's offline file list, using a relative path. Browser camera tests use Python Playwright: install `tests/requirements.txt`, run `python -m playwright install chromium`, then `python tests/test_camera.py`. Set `CHROMIUM_PATH` to an existing Chromium executable if needed.
 
-To test static hosting, set `STATIC_SITE=1` before running the same browser tests. This serves only `public/` under `/ESCP-2627DT-A3/`, without the Node server or any API, and exercises capture, manual identification, persistence and camera error handling.
+To test static hosting, set `STATIC_SITE=1` before running the same browser tests. This serves only `public/` under `/ESCP-2627DT-A3/`, without the Node server or any API. It exercises:
+
+- capture, manual identification, persistence and camera error handling
+- the offline workflow: load online, stop the server and go offline, reopen, log a product with a photo, then reload offline and check the record and photo
+- refreshing the offline copy after a new deployment
+- the storage-full error
 
 Automated tests use a simulated video device. Physical cameras and permissions still need testing on actual Mac, Windows and phone hardware.

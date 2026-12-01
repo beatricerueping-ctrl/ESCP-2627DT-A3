@@ -182,12 +182,23 @@ const DB = {
   emit(c){ for (const fn of this.listeners) try { fn(c); } catch (e) { console.error(e); } },
   on(fn){ this.listeners.add(fn); return () => this.listeners.delete(fn); },
   saveLocal(){ if (this.mode === "local") lsSet("sl_local", this.data); },
+  // Browser-only mode: records and photos must reach localStorage to survive a reload.
+  // If the browser refuses (usually storage full), undo the in-memory change and report it.
+  commitLocal(c, previous){
+    try { localStorage.setItem("sl_local", JSON.stringify(this.data)); }
+    catch (e) {
+      this.data[c] = previous; this.emit(c);
+      toast("Couldn't save on this device: browser storage is full. Remove old product photos in Settings → Privacy & Data, then try again.", 6000);
+      throw e;
+    }
+  },
   run(key, fn){ const p = (this.q[key] || Promise.resolve()).then(fn, fn); this.q[key] = p.catch(() => {}); return p; },
   async set(c, id, v){
     v = JSON.parse(JSON.stringify(v));
+    const previous = this.data[c];
     this.data[c] = {...this.data[c], [id]: v}; this.emit(c);
     if (this.mode === "db") return this.run(c + "/" + id, () => this.db.collection(c).doc(id).set(v)).catch(e => { toast("Couldn't save: " + (e?.message || e?.code || "unknown error")); throw e; });
-    this.saveLocal();
+    this.commitLocal(c, previous);
   },
   async patch(c, id, patchObj){ const cur = clone(this.get(c, id)) || {}; return this.set(c, id, deepMerge(cur, patchObj)); },
   async del(c, id){

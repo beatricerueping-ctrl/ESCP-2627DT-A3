@@ -31,6 +31,7 @@ function openPrivacy(){
       <details class="card pad"><summary>What is stored &amp; for how long</summary>
         <p>Saved information includes display names, food preferences, loyalty points, survey answers and notification preferences. Staff records include product photos, condition checks, batch details, prices, offers and inspection history. The browser also keeps the demo sign-in session, unfinished draft and discount-code assignments.</p>
         <p>${DB.mode === "db" ? "This session uses the prototype's shared database. People with access to that prototype may read its records. Local deletion does not erase shared records." : "This version stores those records in this browser. They do not sync between devices. Clearing site data removes the local records."}</p>
+        <p>For offline use, the browser also keeps a copy of the app's own pages, styles and scripts. That copy contains no records or photos; clearing site data removes it too.</p>
         <p>There is no automatic deletion schedule in this version. Records remain until removed or browser storage is cleared. Signing out only ends the demo session; it does not delete records.</p>
         <p class="note">Demo accounts do not securely separate people sharing a browser. Customer and employee screens show different information, but that is not production access control.</p>
         <label class="privacy-option"><input type="checkbox" disabled> Automatically delete old data — planned; no schedule is active</label>
