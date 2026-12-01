@@ -13,8 +13,22 @@ test('serves the app and camera module with a self-only camera policy', async ()
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('permissions-policy'), 'camera=(self), microphone=()');
   assert.match(await response.text(), /camera.js/);
-  for (const file of ['app.js', 'camera.js', 'geo.js', 'style.css', 'leaflet.min.css', 'manifest.webmanifest', 'icon.svg']) {
+  for (const file of ['app.js', 'camera.js', 'geo.js', 'style.css', 'leaflet.min.css', 'manifest.webmanifest', 'icon.svg', 'offline.js', 'sw.js']) {
     assert.equal((await fetch(`${origin}/${file}`)).status, 200, file);
+  }
+});
+test('service worker caches every local file the page loads, using relative paths', async () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+  const worker = fs.readFileSync(path.join(__dirname, '..', 'public', 'sw.js'), 'utf8');
+  const cached = JSON.parse(worker.match(/const APP_FILES = (\[[\s\S]*?\]);/)[1].replace(/'/g, '"'));
+  const local = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]).filter(url => !/^https?:/.test(url));
+  assert.ok(local.length >= 8);
+  for (const file of local) assert.ok(cached.includes(file), `${file} is loaded by index.html but not cached by sw.js`);
+  for (const file of cached) {
+    assert.ok(!file.startsWith('/'), `${file} must be relative so the app works under the GitHub Pages path`);
+    assert.equal((await fetch(new URL(file, origin + '/'))).status, 200, file);
   }
 });
 test('does not expose repository files or accept writes', async () => {

@@ -19,28 +19,37 @@ class CameraTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.static_directory = None
-        command = ['node', 'server.js']
         if STATIC_SITE:
             cls.static_directory = tempfile.TemporaryDirectory()
             shutil.copytree(ROOT / 'public', Path(cls.static_directory.name) / 'ESCP-2627DT-A3')
-            command = [sys.executable, '-m', 'http.server', '8123', '--bind', '127.0.0.1', '--directory', cls.static_directory.name]
-        cls.server = subprocess.Popen(command, cwd=ROOT,
-            env={**os.environ, 'PORT':'8123'}, stdout=subprocess.DEVNULL)
-        for _ in range(50):
-            try:
-                with urlopen(ORIGIN) as response:
-                    if response.status == 200: break
-            except OSError: time.sleep(.1)
-        else: raise RuntimeError('App did not start')
+        cls.start_server()
         cls.p = sync_playwright().start()
         cls.browser = cls.p.chromium.launch(headless=True,
             executable_path=os.environ.get('CHROMIUM_PATH') or None,
             args=['--use-fake-device-for-media-stream'])
 
     @classmethod
+    def start_server(cls):
+        command = ['node', 'server.js']
+        if STATIC_SITE:
+            command = [sys.executable, '-m', 'http.server', '8123', '--bind', '127.0.0.1', '--directory', cls.static_directory.name]
+        cls.server = subprocess.Popen(command, cwd=ROOT,
+            env={**os.environ, 'PORT':'8123'}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for _ in range(100):
+            try:
+                with urlopen(ORIGIN) as response:
+                    if response.status == 200: return
+            except OSError: time.sleep(.1)
+        raise RuntimeError('App did not start')
+
+    @classmethod
+    def stop_server(cls):
+        cls.server.terminate(); cls.server.wait(timeout=10)
+
+    @classmethod
     def tearDownClass(cls):
         cls.browser.close(); cls.p.stop()
-        cls.server.terminate(); cls.server.wait(timeout=10)
+        cls.stop_server()
         if cls.static_directory: cls.static_directory.cleanup()
 
     def setUp(self):
@@ -281,5 +290,101 @@ class CameraTests(unittest.TestCase):
         self.page.locator('#privacyConfirmYes').click()
         expect(self.page.locator('#privacyMessage')).to_contain_text('draft discarded')
         self.assertIsNone(self.page.evaluate('localStorage.getItem("sl_draft")'))
+
+    def complete_assessment(self, name):
+        self.page.locator('#pname').fill(name)
+        for question, value in [('q2','good'),('q3','firm'),('q4','none'),('q5','none'),('q6','fridge')]:
+            self.page.locator(f'[data-q="{question}"][data-v="{value}"]').click()
+        self.page.locator('#gen').click()
+        self.page.locator('#rq').fill('6')
+        self.page.locator('#rp').fill('2.50')
+        self.page.locator('#sv').click()
+
+    def load_until_offline_ready(self):
+        response = self.page.goto(ORIGIN)
+        self.assertEqual(response.status, 200)
+        self.page.wait_for_function('window.ShelfLifeOfflineReady === true')
+        expect(self.page.get_by_text('saved for offline use', exact=False)).to_be_visible()
+        scope = self.page.evaluate('navigator.serviceWorker.getRegistration().then(r => r.scope)')
+        self.assertEqual(scope, ORIGIN)
+
+    def go_offline(self):
+        # Both: browser network emulation off, and the web server really stopped.
+        self.context.set_offline(True)
+        self.stop_server()
+
+    def go_online(self):
+        self.start_server()
+        self.context.set_offline(False)
+
+    def test_offline_reopen_log_product_with_photo_and_reload(self):
+        self.load_until_offline_ready()
+        self.page.close()                      # staff closes the app
+        self.go_offline()
+        try:
+            self.page = self.context.new_page()    # ...and reopens it without internet
+            self.page.on('pageerror', lambda error: self.errors.append(str(error)))
+            response = self.page.goto(ORIGIN)
+            self.assertTrue(response.from_service_worker)
+            self.assertFalse(self.page.evaluate('navigator.onLine'))
+            self.assertTrue(self.page.evaluate('typeof L === "undefined"'))  # external map library unavailable
+            self.page.locator('#toStaff').click()
+            self.page.locator('#em').fill('jonas@shelflife.demo')
+            self.page.locator('#pw').fill('Staff-demo1')
+            self.page.locator('#go').click()
+            self.page.locator('#scan').click()
+            expect(self.page.locator('#cameraCapture')).to_be_enabled()
+            self.page.locator('#cameraCapture').click()
+            self.page.locator('#cameraUse').click()
+            self.complete_assessment('Offline Pears')
+            expect(self.page.locator('[data-view="edash"]')).to_have_count(1)
+            expect(self.page.locator('#recent')).to_contain_text('Offline Pears')
+            self.page.reload()                     # still offline
+            expect(self.page.locator('#recent')).to_contain_text('Offline Pears')
+            photo = self.page.locator('#recent .prow', has_text='Offline Pears').locator('img')
+            expect(photo).to_have_attribute('src', __import__('re').compile(r'^data:image/jpeg'))
+            self.page.wait_for_function('img => img.complete && img.naturalWidth > 0', arg=photo.element_handle())
+            self.page.locator('#recent .prow', has_text='Offline Pears').click()
+            expect(self.page.locator('.pimg img')).to_be_visible()
+            saved = self.page.evaluate('Object.values(JSON.parse(localStorage.sl_local).products).find(p => p.name === "Offline Pears")')
+            self.assertTrue(saved['photo'].startswith('data:image/jpeg'))
+            self.assertEqual(saved['qty'], 6)
+        finally:
+            self.go_online()
+
+    @unittest.skipUnless(STATIC_SITE, 'deploys a changed file into the static GitHub Pages-style copy')
+    def test_new_deployment_refreshes_offline_copy(self):
+        site = Path(self.static_directory.name) / 'ESCP-2627DT-A3'
+        index, style = site / 'index.html', site / 'style.css'
+        original_index, original_style = index.read_text(), style.read_text()
+        try:
+            self.load_until_offline_ready()
+            index.write_text(original_index.replace('<title>', '<meta name="deployment" content="v2"><title>'))
+            style.write_text(original_style + '\n:root{--deployment:v2}\n')
+            self.page.reload()                 # online visit after the deployment
+            self.assertEqual(self.page.locator('meta[name="deployment"]').get_attribute('content'), 'v2')
+            self.go_offline()
+            try:
+                self.page.reload()
+                self.assertEqual(self.page.locator('meta[name="deployment"]').get_attribute('content'), 'v2')
+                self.assertEqual(self.page.evaluate('getComputedStyle(document.documentElement).getPropertyValue("--deployment").trim()'), 'v2')
+            finally:
+                self.go_online()
+        finally:
+            index.write_text(original_index); style.write_text(original_style)
+
+    def test_full_browser_storage_reports_failed_save(self):
+        self.login()
+        expect(self.page.locator('#cameraCapture')).to_be_enabled()
+        self.page.locator('#cameraCapture').click()
+        self.page.locator('#cameraUse').click()
+        self.page.evaluate('''() => { const original = Storage.prototype.setItem;
+            Storage.prototype.setItem = function (key, value) {
+                if (key === 'sl_local') throw new DOMException('Full', 'QuotaExceededError');
+                return original.call(this, key, value); }; }''')
+        self.complete_assessment('Too Big')
+        expect(self.page.get_by_text('browser storage is full', exact=False)).to_be_visible()
+        expect(self.page.locator('#sv')).to_be_enabled()
+        self.assertFalse(self.page.evaluate('DB.list("products").some(p => p.name === "Too Big")'))
 
 if __name__ == '__main__': unittest.main(verbosity=2)
