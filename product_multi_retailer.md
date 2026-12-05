@@ -10,7 +10,34 @@ future direction and is described in its own section near the end. All
 inventory, AI assessments, prices, locations, and integrations are
 simulated unless explicitly stated otherwise.
 
+## How this document is organised
+
+The main content follows the first four planes of user experience
+design. The fifth plane, Surface (visual design), belongs to the design
+system and is not covered here.
+
+| Plane | What it settles | Sections |
+| --- | --- | --- |
+| 1 Strategy | Why the product exists and who it is for | Purpose; Problem and product objectives; Personas and permissions; User needs; Success criteria for the demo; Results and measurement |
+| 2 Scope | What the first demo does and does not do | Scope of the first demo; Progressive discount rules; Freshness estimates and condition; Employee inputs; Recommendation logic; AI behaviour; Customer preview and mock retailer sync; Sample data and demo controls; Acceptance criteria |
+| 3 Structure | How the parts fit together and how users move through them | Main workflow; Batch and offer states; Screen map and key paths; Data records |
+| 4 Skeleton | What is on each screen and how it is arranged | Screens; Navigation; Screen priorities; Wireframes |
+
+Implementation order, Decisions to revisit, Future direction, and
+Appendix A follow the four planes.
+
 ## What changed in this revision
+
+Restructured on 5 December 2026. No product decisions changed in this
+pass.
+
+- **Four planes.** Existing sections are regrouped under 1 Strategy,
+  2 Scope, 3 Structure, and 4 Skeleton. Their wording is unchanged.
+- **New drafts.** Problem and product objectives, User needs, Success
+  criteria for the demo, Screen map and key paths, Navigation, Screen
+  priorities, and Wireframes. Each is marked as a draft for review.
+- **Decisions to revisit.** Two entries added, on the demo bar and on
+  employee access to the Integrations screen.
 
 Revised on 30 November 2026. Developers who worked from the previous
 version should note:
@@ -37,7 +64,9 @@ version should note:
 - **Acceptance criteria.** The earlier "acceptance additions" are merged
   into the numbered list or moved to the future section.
 
-## Purpose
+## 1 Strategy
+
+### Purpose
 
 Build a working university demo for one illustrative EDEKA store.
 Employees photograph fresh-produce batches and enter delivery dates,
@@ -50,9 +79,101 @@ The intended business outcome is less unsold food while retaining
 revenue. The demo demonstrates the workflow; it does not establish
 real-world waste reduction or commercial results.
 
-## Scope of the first demo
+### Problem and product objectives
 
-### Confirmed product decisions
+*New in the 5 December 2026 restructure. Draft for review.*
+
+The demo rests on a problem hypothesis. It is the team's working
+assumption, not a finding from interviews or store data.
+
+- Fresh produce has no printed date, so a markdown depends on someone
+  noticing the batch in time.
+- A markdown that comes late, or not at all, leaves stock unsold. One
+  that comes early or goes too deep gives away revenue.
+- Markdowns decided case by case differ between employees and leave no
+  record of why a price changed.
+- Customers cannot see which produce is reduced until they are standing
+  at the shelf.
+
+Product objectives for the first demo:
+
+1. Turn a batch photo and a few structured inputs into a proposed
+   selling deadline that an employee confirms.
+2. Apply markdowns on a fixed, predictable schedule inside limits the
+   store sets, never above 30%.
+3. Keep a person accountable for every published price through a
+   condition confirmation for each phase.
+4. Show customers only offers that were confirmed and successfully
+   synced, without overstating the saving.
+5. Make clear on every screen what is simulated.
+
+### Personas and permissions
+
+| Persona | Goal | Experience and permissions |
+| --- | --- | --- |
+| Customer | Find suitable discounted produce at the demo store | Browse live mock offers, prices, eligible batches, and availability in the Shelf Life customer preview; cannot access internal photos or edit offers |
+| Employee | Capture batches and act on freshness alerts quickly | Photograph batches, enter supporting information, review estimated freshness, confirm condition, and record stock movements; cannot change store pricing rules |
+| Store represented by manager or owner | Reduce unsold stock while controlling revenue and workload | Set discount phases and price limits, inspect results and sync failures, suspend offers, and make logged exceptions |
+
+### User needs
+
+*New in the 5 December 2026 restructure. Draft for review.*
+
+These are assumed needs derived from the personas above. They have not
+been validated with real customers, employees, or managers.
+
+| Persona | Need | How the demo responds |
+| --- | --- | --- |
+| Customer | See which produce is reduced at the store, and by how much, before reaching the shelf | Offer list with original price, current price, and discount badge |
+| Customer | Trust that a reduced item is still suitable | An offer appears only after an employee confirms condition for the current phase |
+| Customer | Find the reduced batch among newer stock | Batch label or location on the offer detail |
+| Customer | Not be misled about the saving | Badge shows the actual reduction, rounded down |
+| Employee | Record a batch quickly on a phone | Camera or upload, dropdowns, numeric inputs, and a short checklist |
+| Employee | Know which batches need action today | Dashboard attention queue |
+| Employee | Know what to do when information is missing or a batch is doubtful | Manual-review path and the decision table |
+| Employee | Not carry pricing decisions | Prices come from store rules; the employee confirms condition only |
+| Store | Control how deep discounts go | Configurable phases, price floors, and caps within the 30% maximum |
+| Store | Avoid extra approval work | No routine manager approval; exceptions only |
+| Store | See what happened and why | Batch history, results from recorded transactions, and sync status |
+| Store | Stop an offer quickly | Suspend offers and make logged exceptions |
+
+### Success criteria for the demo
+
+*New in the 5 December 2026 restructure. Draft for review.*
+
+The demo succeeds when:
+
+1. The full life of a batch, from capture to sold out, withdrawn, or
+   expired, can be shown in one presentation using the demo clock and
+   no external credentials.
+2. All acceptance criteria in 2 Scope pass.
+3. A viewer can tell on every screen what is sample data, simulated AI,
+   or a mock integration.
+4. Every figure on the results screen traces back to a recorded
+   transaction.
+
+These criteria measure whether the demo shows the workflow. They do not
+measure waste reduction or commercial results, which the demo cannot
+establish (see Purpose).
+
+### Results and measurement
+
+Show units sold after markdown, revenue from those sales, units
+discarded, stock remaining near its deadline, and sync success/failure
+counts. Calculate metrics from recorded transactions rather than
+decorative counters.
+
+Call sales "units sold after markdown," not automatically "food saved."
+Real waste avoided requires a credible comparison with what would have
+happened without the intervention. If a baseline simulation is added
+later, identify its assumptions and distinguish estimated results from
+observed demo transactions.
+
+## 2 Scope
+
+### Scope of the first demo
+
+#### Confirmed product decisions
 
 - Serve grocery stores exclusively, using EDEKA as the retailer context
   for the demo.
@@ -72,7 +193,7 @@ real-world waste reduction or commercial results.
 - Cover three personas: customer, employee, and store represented by its
   manager or owner.
 
-### Working assumptions
+#### Working assumptions
 
 - Use one illustrative EDEKA store, synthetic inventory, EUR, and the
   Europe/Berlin timezone. No real store partnership is implied.
@@ -99,7 +220,7 @@ real-world waste reduction or commercial results.
 - Use a demo role switcher rather than production authentication and
   clearly mark all views as demonstrations.
 
-### Out of scope for the first version
+#### Out of scope for the first version
 
 - Restaurants, fast-food operations, and preparation planning.
 - More than one retailer or store, retailer-level administration, and
@@ -116,69 +237,7 @@ real-world waste reduction or commercial results.
 - Proven optimal pricing, verified carbon savings, or measured
   real-world waste reduction.
 
-## Personas and permissions
-
-| Persona | Goal | Experience and permissions |
-|---|---|---|
-| Customer | Find suitable discounted produce at the demo store | Browse live mock offers, prices, eligible batches, and availability in the Shelf Life customer preview; cannot access internal photos or edit offers |
-| Employee | Capture batches and act on freshness alerts quickly | Photograph batches, enter supporting information, review estimated freshness, confirm condition, and record stock movements; cannot change store pricing rules |
-| Store represented by manager or owner | Reduce unsold stock while controlling revenue and workload | Set discount phases and price limits, inspect results and sync failures, suspend offers, and make logged exceptions |
-
-## Main workflow
-
-1. Employee selects a product and creates or opens a batch, recording
-   quantity and unit of measure.
-2. Employee takes or uploads a photo, enters the delivery date and
-   storage conditions, and completes a condition checklist covering
-   visible damage, discolouration, mould, and firmness where
-   appropriate.
-3. The freshness component returns an estimated remaining-life range, a
-   proposed selling deadline, an explanation, and any missing
-   information. The employee confirms or shortens the proposed deadline;
-   extending it requires a logged manager review.
-4. The app schedules the first discount for two days before the
-   confirmed deadline. An already-eligible batch enters the appropriate
-   current phase immediately.
-5. When a phase becomes eligible, the employee inspects the batch again.
-   A suitable condition confirmation triggers the configured price and
-   outbound mock update without a separate manager approval.
-6. After a successful mock sync, customers see the eligible batch offer
-   in the Shelf Life preview. Failures remain visible to staff and can
-   be retried.
-7. Employees record sales, remove unsuitable units, or withdraw the
-   batch. Moving the demo clock forward shows later phases requiring a
-   new condition check.
-
-## Batch and offer states
-
-Use one state model across all views. Staff and customers see different
-things for the same state.
-
-| State | When it applies | Staff view | Customer preview |
-|---|---|---|---|
-| Regular price | More than two days before the confirmed deadline | Original price and the date of the first phase | No offer |
-| Manual review required | History is unknown or contradictory, the photo is missing or unsupported, a required label date is missing, or storage is outside instructions | Blocked, with a list of what is missing | No offer |
-| Check due | A phase is eligible and has not been confirmed; no earlier offer exists | Task in the attention queue | No offer |
-| Live | Phase confirmed, price published, sync succeeded | Phase, price, and sync status | Offer shown |
-| Sync pending or failed | Phase confirmed and price published in store, but the outbound update has not succeeded | Published store price and last successfully synced app price shown separately, with retry | Last successfully synced offer while it is still valid; otherwise no offer |
-| Paused | A new phase has started and has not been confirmed | "Re-check due"; the batch keeps its last confirmed price | Offer hidden |
-| Sold out | Remaining quantity is zero | Closed | Offer removed |
-| Withdrawn | Flagged unsuitable or withdrawn by staff | Closed, with the recorded reason | Offer removed |
-| Expired | The selling deadline has passed | Removed from sale | Offer removed |
-
-Implementation notes:
-
-- Give each published phase a validity window that ends when the next
-  phase begins, or at the deadline for the last phase. The preview
-  honours that end time on its own, so a paused offer disappears even if
-  the hide update fails to sync.
-- Pausing never raises or resets the batch price. The last confirmed
-  price stays on the batch until the employee confirms the new phase,
-  withdraws the batch, or the deadline passes.
-- Confirming the new phase publishes the new price as a new update
-  version for the same batch offer.
-
-## Progressive discount rules
+### Progressive discount rules
 
 The following schedule is an illustrative demo default, not a claim
 about retailer policies. Managers can configure thresholds and
@@ -186,7 +245,7 @@ percentages within the fixed 30% product-wide cap. The example phase
 percentages are 10%, 20%, and 30%.
 
 | Phase | Calendar days until selling deadline | Target discount from original price |
-|---|---|---|
+| --- | --- | --- |
 | Regular price | More than 2 days | 0% |
 | Phase 1 | 2 days | 10% |
 | Phase 2 | 1 day | 20% |
@@ -231,7 +290,7 @@ percentages are 10%, 20%, and 30%.
 - Sold-out and withdrawn batches cannot receive or publish new
   discounts.
 
-## Freshness estimates and condition
+### Freshness estimates and condition
 
 - For fresh produce, use an estimated selling deadline rather than
   claiming a manufacturer expiry date or safety guarantee.
@@ -262,7 +321,7 @@ percentages are 10%, 20%, and 30%.
   automated publication pending review; an in-date label or
   normal-looking photo alone is insufficient.
 
-## Employee inputs
+### Employee inputs
 
 To improve the usefulness of the photo assessment, employees add
 structured context that a camera cannot reliably determine. Use
@@ -271,7 +330,7 @@ quick to capture on a phone. These inputs inform the estimate and
 explain uncertainty; they never override an unsuitable condition, a
 printed use-by date, or a cold-chain exception.
 
-### Common inputs for every product group
+#### Common inputs for every product group
 
 Use the same required input structure for every product group.
 Product-specific prompts add detail but do not remove the common fields.
@@ -305,33 +364,33 @@ The 1–5 rating is an employee observation. It is not a safety score and
 is never converted directly into a number of remaining days. Keep it
 separate from the model estimate and show both in the history.
 
-### Produce-specific inputs
+#### Produce-specific inputs
 
 Show only the relevant prompts for the selected product. The following
 parameters are realistic demo fields and should be stored with the
 assessment version.
 
-| Produce type                                           | Additional employee inputs                                                                                                            | Useful condition signals                                                                        |
-|--------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|
-| Whole fruit such as apples, pears, bananas             | Ripeness: unripe, ready, ripe, overripe; firmness: firm, slightly soft, soft, very soft; bruised quantity estimate                    | Skin wrinkling, pressure damage, stem condition, brown spots, leaking, mould, and unusual odour |
-| Berries and grapes                                     | Bunch/pack condition; dry, damp, or condensation present; percentage visibly affected; berries still attached to stems where relevant | Mould, leaking juice, crushed fruit, shrivelling, soft spots, and wet packaging                 |
-| Leafy vegetables and lettuce                           | Crispness: crisp, slightly limp, limp; leaf moisture; trimmed/cut state; approximate affected leaves                                  | Wilting, yellowing, sliminess, browning at cut edges, mould, and standing water                 |
-| Firm vegetables such as carrots, broccoli, cauliflower | Firmness: firm, slightly flexible, soft; crown/flower condition; cut or whole; approximate affected quantity                          | Florets opening or yellowing, rubberiness, dark spots, cracking, mould, and odour               |
-| Tomatoes and other cold-sensitive produce              | Storage temperature and location; ripeness/colour stage; time held refrigerated if known                                              | Over-softness, wrinkling, chilling damage, splits, leaking, mould, and odour                    |
+| Produce type | Additional employee inputs | Useful condition signals |
+| --- | --- | --- |
+| Whole fruit such as apples, pears, bananas | Ripeness: unripe, ready, ripe, overripe; firmness: firm, slightly soft, soft, very soft; bruised quantity estimate | Skin wrinkling, pressure damage, stem condition, brown spots, leaking, mould, and unusual odour |
+| Berries and grapes | Bunch/pack condition; dry, damp, or condensation present; percentage visibly affected; berries still attached to stems where relevant | Mould, leaking juice, crushed fruit, shrivelling, soft spots, and wet packaging |
+| Leafy vegetables and lettuce | Crispness: crisp, slightly limp, limp; leaf moisture; trimmed/cut state; approximate affected leaves | Wilting, yellowing, sliminess, browning at cut edges, mould, and standing water |
+| Firm vegetables such as carrots, broccoli, cauliflower | Firmness: firm, slightly flexible, soft; crown/flower condition; cut or whole; approximate affected quantity | Florets opening or yellowing, rubberiness, dark spots, cracking, mould, and odour |
+| Tomatoes and other cold-sensitive produce | Storage temperature and location; ripeness/colour stage; time held refrigerated if known | Over-softness, wrinkling, chilling damage, splits, leaking, mould, and odour |
 
 For sealed meat and dairy, use the same storage and condition fields
 where helpful, but require the printed date and storage instructions.
 The employee rating must not extend a use-by date or replace manual
 verification.
 
-## Recommendation logic
+### Recommendation logic
 
 A discount recommendation is never produced from the shelf-life
 catalogue alone. The app first checks whether the batch has enough
 reliable history, then combines the employee condition check with the
 calendar phase.
 
-### Starter shelf-life defaults (review timing only)
+#### Starter shelf-life defaults (review timing only)
 
 Add a small, replaceable reference catalogue so the demo can suggest
 when an employee should review a batch. The values below are
@@ -346,27 +405,27 @@ cold-chain history, or condition is unknown, the review task still
 appears, but the batch follows the manual-review path below rather than
 silently restarting the clock.
 
-| Product group                      | Demo default | Storage assumption                                 | Recommendation use                                                                |
-|------------------------------------|--------------|----------------------------------------------------|-----------------------------------------------------------------------------------|
-| Apples, whole                      | 10 days      | Refrigerated / cool produce storage                | Start review on day 8; inspect firmness, bruising, mould, and prior age.          |
-| Pears, ripe                        | 5 days       | Refrigerated after ripening                        | Start review on day 3; ask for ripeness and softness.                             |
-| Bananas, whole                     | 7 days       | Room temperature, away from excess heat            | Start review on day 5; brown skin alone is not rejection.                         |
-| Strawberries and raspberries       | 2 days       | Refrigerated, dry, unwashed                        | Review on day 1; any mould or leaking affected units are removed.                 |
-| Grapes                             | 5 days       | Refrigerated, dry and ventilated                   | Start review on day 3; check stems, soft berries, and mould.                      |
-| Oranges, lemons, and other citrus  | 14 days      | Cool, dry storage; refrigerate if appropriate      | Start review on day 10; inspect softness, mould, and damaged peel.                |
-| Tomatoes, whole                    | 5 days       | Room temperature / cool, not cold-chilled          | Start review on day 3; check ripeness, splits, and leaking.                       |
-| Broccoli and cauliflower           | 5 days       | Refrigerated, humid but not wet                    | Start review on day 3; check yellowing, open florets, and odour.                  |
-| Leaf lettuce and leafy greens      | 5 days       | Refrigerated, humid, protected from standing water | Start review on day 3; check wilting, slime, browning, and mould.                 |
-| Carrots, whole                     | 10 days      | Refrigerated, dry and ventilated                   | Start review on day 7; check flexibility, shrivelling, and mould.                 |
-| Cucumbers, peppers, and courgettes | 5 days       | Cool produce storage; avoid chilling damage        | Start review on day 3; check soft ends, splits, and pitting.                      |
-| Mushrooms                          | 5 days       | Refrigerated, breathable packaging                 | Start review on day 3; check slime, darkening, and odour.                         |
-| Potatoes and onions, whole         | 14 days      | Cool, dark, dry storage                            | Start review on day 10; check sprouting, soft spots, and mould.                   |
-| Fresh chicken or turkey            | 1–2 days     | Sealed and continuously chilled                    | Use printed use-by date and storage instructions; never extend from this default. |
-| Ground meat                        | 1–2 days     | Sealed and continuously chilled, often at 2–4°C    | Use printed use-by date; missing date or cold-chain concern blocks automation.    |
-| Beef, pork, or lamb steaks         | 3–5 days     | Sealed and continuously chilled                    | Context only; printed date and employee check control publication.                |
-| Fresh fish                         | 1–2 days     | Sealed and continuously chilled                    | Use printed use-by date and product instructions; manual review for uncertainty.  |
-| Milk, yoghurt, and fresh dairy     | Printed date | Unopened and stored according to label             | Do not calculate from delivery; use MHD/use-by and storage instructions.          |
-| Bread and baked goods              | 3 days       | Room temperature, dry and sealed                   | Start review on day 2; check mould and staleness; discard mouldy items.           |
+| Product group | Demo default | Storage assumption | Recommendation use |
+| --- | --- | --- | --- |
+| Apples, whole | 10 days | Refrigerated / cool produce storage | Start review on day 8; inspect firmness, bruising, mould, and prior age. |
+| Pears, ripe | 5 days | Refrigerated after ripening | Start review on day 3; ask for ripeness and softness. |
+| Bananas, whole | 7 days | Room temperature, away from excess heat | Start review on day 5; brown skin alone is not rejection. |
+| Strawberries and raspberries | 2 days | Refrigerated, dry, unwashed | Review on day 1; any mould or leaking affected units are removed. |
+| Grapes | 5 days | Refrigerated, dry and ventilated | Start review on day 3; check stems, soft berries, and mould. |
+| Oranges, lemons, and other citrus | 14 days | Cool, dry storage; refrigerate if appropriate | Start review on day 10; inspect softness, mould, and damaged peel. |
+| Tomatoes, whole | 5 days | Room temperature / cool, not cold-chilled | Start review on day 3; check ripeness, splits, and leaking. |
+| Broccoli and cauliflower | 5 days | Refrigerated, humid but not wet | Start review on day 3; check yellowing, open florets, and odour. |
+| Leaf lettuce and leafy greens | 5 days | Refrigerated, humid, protected from standing water | Start review on day 3; check wilting, slime, browning, and mould. |
+| Carrots, whole | 10 days | Refrigerated, dry and ventilated | Start review on day 7; check flexibility, shrivelling, and mould. |
+| Cucumbers, peppers, and courgettes | 5 days | Cool produce storage; avoid chilling damage | Start review on day 3; check soft ends, splits, and pitting. |
+| Mushrooms | 5 days | Refrigerated, breathable packaging | Start review on day 3; check slime, darkening, and odour. |
+| Potatoes and onions, whole | 14 days | Cool, dark, dry storage | Start review on day 10; check sprouting, soft spots, and mould. |
+| Fresh chicken or turkey | 1–2 days | Sealed and continuously chilled | Use printed use-by date and storage instructions; never extend from this default. |
+| Ground meat | 1–2 days | Sealed and continuously chilled, often at 2–4°C | Use printed use-by date; missing date or cold-chain concern blocks automation. |
+| Beef, pork, or lamb steaks | 3–5 days | Sealed and continuously chilled | Context only; printed date and employee check control publication. |
+| Fresh fish | 1–2 days | Sealed and continuously chilled | Use printed use-by date and product instructions; manual review for uncertainty. |
+| Milk, yoghurt, and fresh dairy | Printed date | Unopened and stored according to label | Do not calculate from delivery; use MHD/use-by and storage instructions. |
+| Bread and baked goods | 3 days | Room temperature, dry and sealed | Start review on day 2; check mould and staleness; discard mouldy items. |
 
 - **Review rule:** when the demo clock reaches the review day, create a
   freshness task rather than automatically applying a discount. The
@@ -391,10 +450,10 @@ and BZfE date guidance
 
 The fuller reference profiles behind these defaults are in Appendix A.
 
-### Decision table
+#### Decision table
 
 | Situation | System response | Employee action | Discount suggestion |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Prior age, storage, and condition are sufficiently known; no red flags | Create a recommendation using the current calendar phase and the product profile | Review the photo, inspect the batch, and confirm the result | 10% at two days before deadline; 20% one day before; 30% on deadline day |
 | Prior age or storage history is unknown or contradictory | Do not calculate a discount recommendation; mark the batch "manual review required" | Enter best-known history, complete the full condition check, and set or shorten a deadline | No suggestion until manual review is completed |
 | Rating 4–5 and no critical condition flags | Treat the batch as apparently suitable for the current phase, subject to employee confirmation | Confirm the current phase and verify that quantity and price limits are current | Suggest the phase percentage: 10%, 20%, or 30% |
@@ -411,7 +470,7 @@ condition evidence, assessment version, actor, timestamp, and any
 quantity removed. If the inputs change, invalidate the suggestion and
 require a new review.
 
-## AI behaviour
+### AI behaviour
 
 The primary AI feature is freshness estimation from the image and
 supporting information. Progressive phase pricing is a separate
@@ -442,36 +501,7 @@ rule-based automation.
 - Demand forecasting is optional later work and is not a dependency for
   the first demo.
 
-## Screens
-
-### Staff screens
-
-| Screen | Required contents |
-|---|---|
-| Dashboard | Attention queue, condition checks due, paused offers, near-deadline stock, failed syncs, and links to batches |
-| Inventory | Search and filter by product, category, phase, date, and status; add or edit a sample batch |
-| Batch details | Product and batch information, quantity, photo, delivery and storage details, freshness range, confirmed deadline, prices, state, explanation, and history |
-| Capture and condition check | Camera/upload, delivery date, storage details, checklist, assessment review, and confirm-or-withdraw actions |
-| Integrations | Mock retailer outbound updates, payload preview, status, retry, and link to the read-only customer view |
-| Results and settings | Recorded sales/disposals, discount rules, price limits, role switcher, demo clock, and reset |
-
-### Customer preview screens
-
-| Screen | Required contents |
-|---|---|
-| Offer list | Store name, university-concept label, and active offers. Each offer shows a product image, original and current price, discount badge, unit basis, availability, and offer validity. Show a clear empty state when there are no active offers |
-| Offer detail | The same information plus the batch label or location, and a note that the offer applies only to the marked batch while stock lasts. No reservation or checkout |
-
-The preview opens on the illustrative store; there is no store selection
-in the first demo. Use a catalogue or sample product image, never the
-employee's batch photo. Show availability in approximate terms such as
-available or limited rather than precise stock figures.
-
-Use readable cards and prominent actions on mobile. Display urgency
-through text as well as colour. Provide empty states, validation
-messages, and clear feedback after actions.
-
-## Customer preview and mock retailer sync
+### Customer preview and mock retailer sync
 
 The intended future destination is a retailer's own customer-app offers;
 for the demo configuration that would be the illustrative EDEKA store's.
@@ -509,26 +539,7 @@ concept, without implying official affiliation.
 - Shelf-label and checkout synchronisation are outside the demo.
   Customer preview prices do not imply a real till price change.
 
-## Data records
-
-| Record | Essential information |
-|---|---|
-| Retailer | ID, name, display name for the customer preview, offer payload format, demo status. One seeded row in the first demo |
-| Store | ID, retailer ID, name, timezone, currency, discount settings. One seeded row in the first demo |
-| Product | ID, barcode or SKU, name, category, original price, price floor, maximum discount capped at 30%, retailer product mapping, freshness reference profile ID, assessment mode |
-| Batch | ID, product/store IDs, quantity received and remaining, delivery date, known harvest/packing/opening dates, printed date and date type, sealed/opened state, storage details and temperatures, unit, photo reference, batch label or location, assessment version, estimated freshness range, confirmed selling deadline, deadline basis, condition, state, current published price and phase |
-| Freshness reference profile | Food, state, storage conditions, source time origin, published interval and unit, source URL, research date, household/commercial context, eligible assessment mode; unknown values remain null |
-| Assessment | Batch, image reference, input details, simulated/model/manual mode, observations, remaining-life range, proposed deadline, limitations, reviewer, timestamp |
-| Recommendation | Batch, eligible phase, proposed price, assessment explanation, creation time, status, input version |
-| Decision | Recommendation, actor role, action, condition check result, deadline confirmation or exception, resulting price, reason if needed, timestamp |
-| Stock movement | Batch, quantity, sale/disposal/correction type, timestamp, disposal reason, revenue where applicable |
-| Sync event | Offer/update IDs, destination, payload version, pending/success/failed status, attempts, timestamps, failure reason |
-
-Persist changes across page refreshes. For a single-user demo, browser
-storage or a small local database is acceptable; production concurrency
-and security are outside scope.
-
-## Sample data and demo controls
+### Sample data and demo controls
 
 - Seed apple batches with varied conditions and ages, plus example
   strawberries, grapes, pears, carrots, broccoli, and lettuce. Add
@@ -552,20 +563,7 @@ and security are outside scope.
 - Never use fictional interview material from earlier coursework as
   validated customer research or genuine training data.
 
-## Results and measurement
-
-Show units sold after markdown, revenue from those sales, units
-discarded, stock remaining near its deadline, and sync success/failure
-counts. Calculate metrics from recorded transactions rather than
-decorative counters.
-
-Call sales "units sold after markdown," not automatically "food saved."
-Real waste avoided requires a credible comparison with what would have
-happened without the intervention. If a baseline simulation is added
-later, identify its assumptions and distinguish estimated results from
-observed demo transactions.
-
-## Acceptance criteria
+### Acceptance criteria
 
 1. An employee can capture/upload a photo, provide the required
    delivery/storage/checklist inputs, and save a batch across page
@@ -625,6 +623,357 @@ observed demo transactions.
     university-concept label, and uses no retailer logos or brand
     styling.
 
+## 3 Structure
+
+### Main workflow
+
+1. Employee selects a product and creates or opens a batch, recording
+   quantity and unit of measure.
+2. Employee takes or uploads a photo, enters the delivery date and
+   storage conditions, and completes a condition checklist covering
+   visible damage, discolouration, mould, and firmness where
+   appropriate.
+3. The freshness component returns an estimated remaining-life range, a
+   proposed selling deadline, an explanation, and any missing
+   information. The employee confirms or shortens the proposed deadline;
+   extending it requires a logged manager review.
+4. The app schedules the first discount for two days before the
+   confirmed deadline. An already-eligible batch enters the appropriate
+   current phase immediately.
+5. When a phase becomes eligible, the employee inspects the batch again.
+   A suitable condition confirmation triggers the configured price and
+   outbound mock update without a separate manager approval.
+6. After a successful mock sync, customers see the eligible batch offer
+   in the Shelf Life preview. Failures remain visible to staff and can
+   be retried.
+7. Employees record sales, remove unsuitable units, or withdraw the
+   batch. Moving the demo clock forward shows later phases requiring a
+   new condition check.
+
+### Batch and offer states
+
+Use one state model across all views. Staff and customers see different
+things for the same state.
+
+| State | When it applies | Staff view | Customer preview |
+| --- | --- | --- | --- |
+| Regular price | More than two days before the confirmed deadline | Original price and the date of the first phase | No offer |
+| Manual review required | History is unknown or contradictory, the photo is missing or unsupported, a required label date is missing, or storage is outside instructions | Blocked, with a list of what is missing | No offer |
+| Check due | A phase is eligible and has not been confirmed; no earlier offer exists | Task in the attention queue | No offer |
+| Live | Phase confirmed, price published, sync succeeded | Phase, price, and sync status | Offer shown |
+| Sync pending or failed | Phase confirmed and price published in store, but the outbound update has not succeeded | Published store price and last successfully synced app price shown separately, with retry | Last successfully synced offer while it is still valid; otherwise no offer |
+| Paused | A new phase has started and has not been confirmed | "Re-check due"; the batch keeps its last confirmed price | Offer hidden |
+| Sold out | Remaining quantity is zero | Closed | Offer removed |
+| Withdrawn | Flagged unsuitable or withdrawn by staff | Closed, with the recorded reason | Offer removed |
+| Expired | The selling deadline has passed | Removed from sale | Offer removed |
+
+Implementation notes:
+
+- Give each published phase a validity window that ends when the next
+  phase begins, or at the deadline for the last phase. The preview
+  honours that end time on its own, so a paused offer disappears even if
+  the hide update fails to sync.
+- Pausing never raises or resets the batch price. The last confirmed
+  price stays on the batch until the employee confirms the new phase,
+  withdraws the batch, or the deadline passes.
+- Confirming the new phase publishes the new price as a new update
+  version for the same batch offer.
+
+### Screen map and key paths
+
+*New in the 5 December 2026 restructure. Draft for review.*
+
+The demo role switcher selects one of three views. Each view reaches
+only the screens listed under it.
+
+```
+Role switcher (demo only)
+|
++-- Employee
+|     +-- Dashboard
+|     |     +-- Batch details
+|     |           +-- Capture and condition check
+|     +-- Inventory
+|           +-- Batch details
+|           +-- Add batch --> Capture and condition check
+|
++-- Store manager
+|     +-- Dashboard, Inventory, Batch details (as for the employee)
+|     +-- Integrations
+|     |     +-- link to the customer preview
+|     +-- Results and settings
+|
++-- Customer
+      +-- Offer list
+            +-- Offer detail
+```
+
+| Task | Persona | Path |
+| --- | --- | --- |
+| Add a new batch | Employee | Inventory → Add batch → Capture and condition check → review assessment → confirm deadline → Batch details |
+| Confirm a phase | Employee | Dashboard → Batch details → Capture and condition check → confirm → Batch details, now Live or Sync pending |
+| Re-check a paused offer | Employee | Dashboard → Batch details → Capture and condition check → confirm → Batch details |
+| Record a sale or remove units | Employee | Dashboard or Inventory → Batch details → record stock movement |
+| Withdraw a batch | Employee | Batch details → withdraw, with a reason |
+| Retry a failed sync | Employee or manager | Dashboard → Batch details → retry. The manager can also retry from Integrations |
+| Change discount rules | Manager | Results and settings → discount rules and price limits |
+| Review a deadline extension | Manager | Dashboard → Batch details → logged exception |
+| Browse offers | Customer | Offer list → Offer detail → back to the list |
+
+Assumptions in this map, to confirm:
+
+- The manager view includes everything in the employee view.
+- Employees see sync status and retry on Batch details. The
+  Integrations screen is shown to the manager only.
+
+### Data records
+
+| Record | Essential information |
+| --- | --- |
+| Retailer | ID, name, display name for the customer preview, offer payload format, demo status. One seeded row in the first demo |
+| Store | ID, retailer ID, name, timezone, currency, discount settings. One seeded row in the first demo |
+| Product | ID, barcode or SKU, name, category, original price, price floor, maximum discount capped at 30%, retailer product mapping, freshness reference profile ID, assessment mode |
+| Batch | ID, product/store IDs, quantity received and remaining, delivery date, known harvest/packing/opening dates, printed date and date type, sealed/opened state, storage details and temperatures, unit, photo reference, batch label or location, assessment version, estimated freshness range, confirmed selling deadline, deadline basis, condition, state, current published price and phase |
+| Freshness reference profile | Food, state, storage conditions, source time origin, published interval and unit, source URL, research date, household/commercial context, eligible assessment mode; unknown values remain null |
+| Assessment | Batch, image reference, input details, simulated/model/manual mode, observations, remaining-life range, proposed deadline, limitations, reviewer, timestamp |
+| Recommendation | Batch, eligible phase, proposed price, assessment explanation, creation time, status, input version |
+| Decision | Recommendation, actor role, action, condition check result, deadline confirmation or exception, resulting price, reason if needed, timestamp |
+| Stock movement | Batch, quantity, sale/disposal/correction type, timestamp, disposal reason, revenue where applicable |
+| Sync event | Offer/update IDs, destination, payload version, pending/success/failed status, attempts, timestamps, failure reason |
+
+Persist changes across page refreshes. For a single-user demo, browser
+storage or a small local database is acceptable; production concurrency
+and security are outside scope.
+
+## 4 Skeleton
+
+### Screens
+
+#### Staff screens
+
+| Screen | Required contents |
+| --- | --- |
+| Dashboard | Attention queue, condition checks due, paused offers, near-deadline stock, failed syncs, and links to batches |
+| Inventory | Search and filter by product, category, phase, date, and status; add or edit a sample batch |
+| Batch details | Product and batch information, quantity, photo, delivery and storage details, freshness range, confirmed deadline, prices, state, explanation, and history |
+| Capture and condition check | Camera/upload, delivery date, storage details, checklist, assessment review, and confirm-or-withdraw actions |
+| Integrations | Mock retailer outbound updates, payload preview, status, retry, and link to the read-only customer view |
+| Results and settings | Recorded sales/disposals, discount rules, price limits, role switcher, demo clock, and reset |
+
+#### Customer preview screens
+
+| Screen | Required contents |
+| --- | --- |
+| Offer list | Store name, university-concept label, and active offers. Each offer shows a product image, original and current price, discount badge, unit basis, availability, and offer validity. Show a clear empty state when there are no active offers |
+| Offer detail | The same information plus the batch label or location, and a note that the offer applies only to the marked batch while stock lasts. No reservation or checkout |
+
+The preview opens on the illustrative store; there is no store selection
+in the first demo. Use a catalogue or sample product image, never the
+employee's batch photo. Show availability in approximate terms such as
+available or limited rather than precise stock figures.
+
+Use readable cards and prominent actions on mobile. Display urgency
+through text as well as colour. Provide empty states, validation
+messages, and clear feedback after actions.
+
+### Navigation
+
+*New in the 5 December 2026 restructure. Draft for review.*
+
+- **Demo bar.** Every view has a bar at the top with a "Demo" label,
+  the current role with the role switcher, and the demo date with a
+  one-day advance. It keeps every view marked as a demonstration and
+  lets a presenter change role or date from any screen, including the
+  customer preview. The Screens table lists the role switcher and demo
+  clock under Results and settings; reset stays there.
+- **Staff navigation.** A bottom tab bar on a phone, and side or top
+  navigation on wider screens. Employee tabs are Dashboard and
+  Inventory. Manager tabs are Dashboard, Inventory, Integrations, and
+  Results and settings.
+- **Batch details and Capture and condition check.** Both open from a
+  task or a list and carry a back link to where the user came from.
+- **Capture and condition check.** A sequence of five short steps with
+  one main action each: photo, delivery and storage, condition check,
+  assessment review, and confirm or withdraw.
+- **Customer preview.** No tab bar. A header carries the Shelf Life
+  name, the store name as text, and the university-concept label. Offer
+  detail has a back link to the list.
+
+### Screen priorities
+
+*New in the 5 December 2026 restructure. Draft for review.*
+
+What each screen puts first, and its main action.
+
+| Screen | Shown first | Main action |
+| --- | --- | --- |
+| Dashboard | Attention queue, most urgent first: checks due and paused offers, then failed syncs, then near-deadline stock | Open the batch or start the check |
+| Inventory | Search and filters, then batch cards with product, batch label, state, and deadline | Add batch |
+| Batch details | Product, batch label, state, current price, and selling deadline | Depends on the state (see below) |
+| Capture and condition check | The current step and its inputs | Next; confirm or withdraw on the last step |
+| Integrations | Failed and pending updates before successful ones | Retry |
+| Results and settings | Results figures, then discount rules and price limits | Save rules |
+| Offer list | Active offers with product, current price against original, and discount badge | Open an offer |
+| Offer detail | Price, discount badge, validity, and batch label or location | None; read-only |
+
+Main action on Batch details by state:
+
+| State | Main action |
+| --- | --- |
+| Regular price | None; the date of the first phase is shown |
+| Manual review required | Complete review |
+| Check due | Check condition |
+| Live | Record sale; remove units and withdraw are secondary |
+| Sync pending or failed | Retry sync |
+| Paused | Re-check condition |
+| Sold out, Withdrawn, Expired | None; history only |
+
+### Wireframes
+
+*New in the 5 December 2026 restructure. Draft for review.*
+
+Low-fidelity layouts at phone width. Product names, batch labels,
+dates, and prices are illustrative. Visual styling belongs to the
+design system.
+
+#### Dashboard (employee)
+
+```
+┌──────────────────────────────────────┐
+│ DEMO  [Employee v]   8 Nov  [+1 day] │
+├──────────────────────────────────────┤
+│ Needs attention (3)                  │
+│                                      │
+│ Apples - Batch A-03                  │
+│ Check due - Phase 1 (10%)            │
+│ Deadline 10 Nov         [Check now]  │
+│                                      │
+│ Strawberries - Batch S-01            │
+│ Re-check due - offer paused          │
+│ Deadline 8 Nov          [Check now]  │
+│                                      │
+│ Pears - Batch P-02                   │
+│ Sync failed                 [Retry]  │
+├──────────────────────────────────────┤
+│ Near deadline (2)            View >  │
+├──────────────────────────────────────┤
+│ [Dashboard]      Inventory           │
+└──────────────────────────────────────┘
+```
+
+#### Batch details (check due)
+
+```
+┌──────────────────────────────────────┐
+│ DEMO  [Employee v]   8 Nov  [+1 day] │
+├──────────────────────────────────────┤
+│ < Dashboard                          │
+│ Apples - Batch A-03                  │
+│ Shelf 2, left crate                  │
+│ State: CHECK DUE (Phase 1)           │
+├──────────────────────────────────────┤
+│ Original price            EUR 2.99   │
+│ Current price             EUR 2.99   │
+│ Phase 1 price             EUR 2.70   │
+│ Target 10% - actual 9.7%             │
+│ Selling deadline            10 Nov   │
+├──────────────────────────────────────┤
+│ [        Check condition         ]   │
+├──────────────────────────────────────┤
+│ Freshness estimate (simulated AI)    │
+│ 2-3 days remaining                   │
+│ Explanation and limitations      >   │
+├──────────────────────────────────────┤
+│ Quantity      18 of 40 kg remaining  │
+│ Delivery and storage             >   │
+│ Photo                            >   │
+│ Sync status                      >   │
+│ History                          >   │
+├──────────────────────────────────────┤
+│ [Dashboard]      Inventory           │
+└──────────────────────────────────────┘
+```
+
+#### Capture and condition check (step 3 of 5)
+
+```
+┌──────────────────────────────────────┐
+│ DEMO  [Employee v]   8 Nov  [+1 day] │
+├──────────────────────────────────────┤
+│ < Batch A-03           Step 3 of 5   │
+│ Condition check                      │
+├──────────────────────────────────────┤
+│ Freshness rating                     │
+│  1    2    3   [4]   5    Not sure   │
+│                                      │
+│ Visible condition     Yes  No  n/c   │
+│ Mould                 ( ) (x) ( )    │
+│ Bruising              (x) ( ) ( )    │
+│   Affected quantity   [ 2 kg    ]    │
+│ Leaking or split skin ( ) (x) ( )    │
+│ ... remaining checklist items        │
+│                                      │
+│ Batch coverage                       │
+│ [ Most of the batch            v ]   │
+│                                      │
+│ Notes                                │
+│ [                                ]   │
+├──────────────────────────────────────┤
+│ [ Back ]                  [ Next ]   │
+└──────────────────────────────────────┘
+```
+
+#### Offer list (customer preview)
+
+```
+┌──────────────────────────────────────┐
+│ DEMO  [Customer v]   8 Nov  [+1 day] │
+├──────────────────────────────────────┤
+│ Shelf Life                           │
+│ EDEKA (illustrative store)           │
+│ University concept. Not an           │
+│ official retailer app.               │
+├──────────────────────────────────────┤
+│ [image]  Apples                -9%   │
+│          EUR 2.70   was EUR 2.99     │
+│          per kg - Available          │
+│          Valid until 8 Nov, 23:59    │
+│                                      │
+│ [image]  Grapes               -19%   │
+│          EUR 2.80   was EUR 3.49     │
+│          per 500 g pack - Limited    │
+│          Valid until 8 Nov, 23:59    │
+├──────────────────────────────────────┤
+│ Empty state, when no offers:         │
+│ "No reduced offers right now."       │
+└──────────────────────────────────────┘
+```
+
+#### Offer detail (customer preview)
+
+```
+┌──────────────────────────────────────┐
+│ DEMO  [Customer v]   8 Nov  [+1 day] │
+├──────────────────────────────────────┤
+│ < Offers                             │
+│ [        catalogue image         ]   │
+│                                      │
+│ Apples                        -9%    │
+│ EUR 2.70   was EUR 2.99   per kg     │
+│ Available                            │
+│ Valid until 8 Nov, 23:59             │
+├──────────────────────────────────────┤
+│ Where to find it                     │
+│ Batch A-03 - Shelf 2, left crate     │
+├──────────────────────────────────────┤
+│ Applies only to the marked batch,    │
+│ while stock lasts.                   │
+├──────────────────────────────────────┤
+│ University concept. Prices shown     │
+│ here are a demonstration.            │
+└──────────────────────────────────────┘
+```
+
 ## Implementation order
 
 1. Seed the retailer and store configuration, apple batches, sample
@@ -656,6 +1005,12 @@ observed demo transactions.
   freshness estimates before any real deployment.
 - Technical stack, hosting, and any future authorised retailer
   connection.
+- Whether the role switcher and demo clock also sit in a persistent
+  demo bar on every view (see Navigation), or only in Results and
+  settings. Added in the 5 December restructure.
+- Whether employees can open the Integrations screen, or only see sync
+  status and retry on a batch (see Screen map and key paths). Added in
+  the 5 December restructure.
 
 ## Future direction: multi-retailer platform and store discovery
 
@@ -725,14 +1080,14 @@ explicitly allows it.
 The demo's Retailer and Store records are simpler versions of the first
 two rows.
 
-| Record                       | Essential information                                                                                                                                          |
-|------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Retailer                     | ID, name, brand settings, supported languages/currencies, discount policy, integration configuration, and demo/live status                                     |
-| Store location               | Store ID, retailer ID, address, latitude/longitude or geocoded area, timezone, opening hours, temporary closure status, and accessibility notes where relevant |
-| Customer location preference | Permission state, approximate area or postcode, selected radius, preferred stores, selection method, and retention choice; do not require precise coordinates  |
-| Retailer product mapping     | Internal product ID, retailer SKU/barcode, retailer name, category, unit basis, packaging, tax display, and mapping status                                     |
-| Store ranking result         | Customer query area, eligible stores, distance/travel estimate, availability signal, ranking factors, timestamp, and result expiry                             |
-| Integration configuration    | Retailer/store destination, authentication reference, payload format, supported operations, sync status, and failure policy                                    |
+| Record | Essential information |
+| --- | --- |
+| Retailer | ID, name, brand settings, supported languages/currencies, discount policy, integration configuration, and demo/live status |
+| Store location | Store ID, retailer ID, address, latitude/longitude or geocoded area, timezone, opening hours, temporary closure status, and accessibility notes where relevant |
+| Customer location preference | Permission state, approximate area or postcode, selected radius, preferred stores, selection method, and retention choice; do not require precise coordinates |
+| Retailer product mapping | Internal product ID, retailer SKU/barcode, retailer name, category, unit basis, packaging, tax display, and mapping status |
+| Store ranking result | Customer query area, eligible stores, distance/travel estimate, availability signal, ranking factors, timestamp, and result expiry |
+| Integration configuration | Retailer/store destination, authentication reference, payload format, supported operations, sync status, and failure policy |
 
 ### Acceptance criteria for this work
 
@@ -776,23 +1131,23 @@ results.
 
 ### Fruit reference profiles
 
-| **Food and state**               | **Published storage guidance**                                         | **Storage conditions and time origin**                                                                                         | **Application interpretation**                                                                            | **Source**                                                                                                                        |
-|----------------------------------|------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
-| Apples, whole                    | Up to about 1 month                                                    | Household refrigerator, in a plastic bag; not a period measured from harvest or store delivery                                 | Quality reference only; record variety and prior condition. Do not assign every delivery another month.   | [Purdue FoodLink apple](https://extension.purdue.edu/foodlink/food.php?food=apple)                                                |
-| Strawberries, whole and unwashed | Up to 2 days                                                           | Cool place or refrigerator vegetable compartment; household post-purchase guidance, stems retained and damaged berries removed | Already very short-lived batches may enter the first or a later discount phase immediately.               | [BZfE strawberries](https://www.bzfe.de/kueche-und-alltag/vom-acker-bis-zum-teller/erdbeeren/erdbeeren-vom-einkauf-in-die-kueche) |
-| Grapes, whole and unwashed       | Up to 5 days                                                           | Household refrigerator, loosely held in a bag or paper towel                                                                   | Inspect individual fruit and stems; do not treat one visible surface as representative of the full batch. | [Purdue FoodLink grape](https://www.extension.purdue.edu/foodlink/food.php?food=grape)                                            |
-| Pears, ripe                      | Up to 5 days refrigerated; 1–4 days at room temperature after ripening | Ripeness is the starting condition; unripe fruit first ripens at room temperature                                              | Record ripeness explicitly; the ripe interval is not an interval for newly harvested or unripe pears.     | [Purdue FoodLink pear](https://www.extension.purdue.edu/foodlink/food.php?food=pear)                                              |
-| Bananas, whole                   | About 1 week                                                           | Household pantry around 16°C; ripeness and ethylene exposure matter                                                            | Brown skin spots are not alone proof of unsafe fruit. No universal seven-day delivery timer.              | [Verbraucherzentrale NRW banana](https://www.verbraucherzentrale.nrw/richtiglagern/banane)                                        |
+| **Food and state** | **Published storage guidance** | **Storage conditions and time origin** | **Application interpretation** | **Source** |
+| --- | --- | --- | --- | --- |
+| Apples, whole | Up to about 1 month | Household refrigerator, in a plastic bag; not a period measured from harvest or store delivery | Quality reference only; record variety and prior condition. Do not assign every delivery another month. | [Purdue FoodLink apple](https://extension.purdue.edu/foodlink/food.php?food=apple) |
+| Strawberries, whole and unwashed | Up to 2 days | Cool place or refrigerator vegetable compartment; household post-purchase guidance, stems retained and damaged berries removed | Already very short-lived batches may enter the first or a later discount phase immediately. | [BZfE strawberries](https://www.bzfe.de/kueche-und-alltag/vom-acker-bis-zum-teller/erdbeeren/erdbeeren-vom-einkauf-in-die-kueche) |
+| Grapes, whole and unwashed | Up to 5 days | Household refrigerator, loosely held in a bag or paper towel | Inspect individual fruit and stems; do not treat one visible surface as representative of the full batch. | [Purdue FoodLink grape](https://www.extension.purdue.edu/foodlink/food.php?food=grape) |
+| Pears, ripe | Up to 5 days refrigerated; 1–4 days at room temperature after ripening | Ripeness is the starting condition; unripe fruit first ripens at room temperature | Record ripeness explicitly; the ripe interval is not an interval for newly harvested or unripe pears. | [Purdue FoodLink pear](https://www.extension.purdue.edu/foodlink/food.php?food=pear) |
+| Bananas, whole | About 1 week | Household pantry around 16°C; ripeness and ethylene exposure matter | Brown skin spots are not alone proof of unsafe fruit. No universal seven-day delivery timer. | [Verbraucherzentrale NRW banana](https://www.verbraucherzentrale.nrw/richtiglagern/banane) |
 
 ### Vegetable reference profiles
 
-| **Food and state**       | **Published storage guidance** | **Storage conditions and time origin**                                                                            | **Application interpretation**                                                                        | **Source**                                                                                                                                                                  |
-|--------------------------|--------------------------------|-------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Carrots, whole           | Usually at least 7–10 days     | Household refrigerator vegetable compartment; packaging and condensation affect storage                           | This is a guide, not a ten-day upper safety limit or retail deadline.                                 | [Federal Agriculture Information Centre carrots](https://www.landwirtschaft.de/einkauf/lebensmittel/pflanzliche-lebensmittel/moehren)                                       |
-| Broccoli                 | 5–6 days                       | Household refrigerator, bag with a damp cloth; post-market storage guidance                                       | Use this reference profile consistently; do not mix it with longer ideal post-harvest intervals.      | [Purdue FoodLink broccoli](https://extension.purdue.edu/foodlink/food.php?food=broccoli)                                                                                    |
-| Head lettuce, unwashed   | 5–7 days                       | Household refrigerator at approximately 0–4°C, moisture-resistant wrap or container                               | Whole-head profile only, not ready-cut bagged salad.                                                  | [NDSU Food Storage Guide, printed p. 8, hosted by Purdue](https://www.extension.purdue.edu/extmedia/HHS/HHS-785-W.pdf)                                                      |
-| Cauliflower              | About 1 week                   | Household refrigerator at approximately 0–4°C                                                                     | Post-purchase household guide, not commercial controlled-atmosphere storage.                          | [NDSU Food Storage Guide, printed p. 8](https://www.extension.purdue.edu/extmedia/HHS/HHS-785-W.pdf)                                                                        |
-| Ripe red tomatoes, whole | About 5 days                   | Horticultural post-harvest guidance: cool, around 13°C, in perforated bags; source discourages cold refrigeration | Keep separate from household refrigerator profiles. Do not imply the period starts again at delivery. | [University of Minnesota vegetable storage](https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/harvesting-and-storing-home-garden-vegetables) |
+| **Food and state** | **Published storage guidance** | **Storage conditions and time origin** | **Application interpretation** | **Source** |
+| --- | --- | --- | --- | --- |
+| Carrots, whole | Usually at least 7–10 days | Household refrigerator vegetable compartment; packaging and condensation affect storage | This is a guide, not a ten-day upper safety limit or retail deadline. | [Federal Agriculture Information Centre carrots](https://www.landwirtschaft.de/einkauf/lebensmittel/pflanzliche-lebensmittel/moehren) |
+| Broccoli | 5–6 days | Household refrigerator, bag with a damp cloth; post-market storage guidance | Use this reference profile consistently; do not mix it with longer ideal post-harvest intervals. | [Purdue FoodLink broccoli](https://extension.purdue.edu/foodlink/food.php?food=broccoli) |
+| Head lettuce, unwashed | 5–7 days | Household refrigerator at approximately 0–4°C, moisture-resistant wrap or container | Whole-head profile only, not ready-cut bagged salad. | [NDSU Food Storage Guide, printed p. 8, hosted by Purdue](https://www.extension.purdue.edu/extmedia/HHS/HHS-785-W.pdf) |
+| Cauliflower | About 1 week | Household refrigerator at approximately 0–4°C | Post-purchase household guide, not commercial controlled-atmosphere storage. | [NDSU Food Storage Guide, printed p. 8](https://www.extension.purdue.edu/extmedia/HHS/HHS-785-W.pdf) |
+| Ripe red tomatoes, whole | About 5 days | Horticultural post-harvest guidance: cool, around 13°C, in perforated bags; source discourages cold refrigeration | Keep separate from household refrigerator profiles. Do not imply the period starts again at delivery. | [University of Minnesota vegetable storage](https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/harvesting-and-storing-home-garden-vegetables) |
 
 German BZfE guidance also distinguishes cold-sensitive produce from
 refrigerator-suitable produce. Do not use one refrigeration rule for all
@@ -813,22 +1168,22 @@ printed use-by dates or approved store procedures. Source for all four:
 Chart](https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts),
 reviewed 19 September 2023.
 
-| **Food and state**                   | **Published household refrigerated interval** | **Use in the demo**                                                                                                |
-|--------------------------------------|-----------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
-| Raw chicken, whole or pieces         | 1–2 days                                      | Reference context only; sealed demo pack uses its explicit fictional use-by date and storage instructions.         |
-| Raw ground beef or other ground meat | 1–2 days                                      | Do not apply this as a blanket allowance for freshly minced meat in Germany; retail handling and packaging differ. |
-| Raw beef steak or roast              | 3–5 days                                      | No inference about safety or extra days from a photo.                                                              |
-| Raw pork chops or roast              | 3–5 days                                      | Keep raw and cooked profiles distinct; printed pack date controls the offer.                                       |
+| **Food and state** | **Published household refrigerated interval** | **Use in the demo** |
+| --- | --- | --- |
+| Raw chicken, whole or pieces | 1–2 days | Reference context only; sealed demo pack uses its explicit fictional use-by date and storage instructions. |
+| Raw ground beef or other ground meat | 1–2 days | Do not apply this as a blanket allowance for freshly minced meat in Germany; retail handling and packaging differ. |
+| Raw beef steak or roast | 3–5 days | No inference about safety or extra days from a photo. |
+| Raw pork chops or roast | 3–5 days | Keep raw and cooked profiles distinct; printed pack date controls the offer. |
 
 ### Dairy reference profiles
 
-| **Food and state**         | **Published guidance**                  | **Context and use in the demo**                                                                                                                                   | **Source**                                                                                                  |
-|----------------------------|-----------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------|
-| Milk, opened               | About 3 days refrigerated after opening | Household consumption reference only. Opened retail packs are not eligible for offers in this demo; unopened packs use their printed date.                        | [BZfE milk](https://www.bzfe.de/kueche-und-alltag/vom-acker-bis-zum-teller/milch/vom-einkauf-in-die-kueche) |
-| Yoghurt                    | 7–14 days refrigerated                  | NSF household guidance from purchase at about 4.4°C; source does not distinguish opened/unopened, so do not invent that field. Sealed retail packs use their MHD. | [NSF cold storage](https://www.nsf.org/consumer-resources/articles/cold-frozen-food-storage)                |
-| Hard cheese, such as Swiss | 3–4 weeks refrigerated                  | NSF purchase-based household guidance, not time from manufacture; opening state unspecified. Retail pack date controls.                                           | [NSF cold storage](https://www.nsf.org/consumer-resources/articles/cold-frozen-food-storage)                |
-| Soft cheese, such as Brie  | About 1 week refrigerated               | NSF purchase-based household guidance; distinguish this profile from hard cheese and follow the retail pack date.                                                 | [NSF cold storage](https://www.nsf.org/consumer-resources/articles/cold-frozen-food-storage)                |
-| Cottage cheese             | About 1 week refrigerated               | NSF purchase-based household guidance; storage at about 4.4°C. This is not a generic shelf life for every fresh cheese.                                           | [NSF cold storage](https://www.nsf.org/consumer-resources/articles/cold-frozen-food-storage)                |
+| **Food and state** | **Published guidance** | **Context and use in the demo** | **Source** |
+| --- | --- | --- | --- |
+| Milk, opened | About 3 days refrigerated after opening | Household consumption reference only. Opened retail packs are not eligible for offers in this demo; unopened packs use their printed date. | [BZfE milk](https://www.bzfe.de/kueche-und-alltag/vom-acker-bis-zum-teller/milch/vom-einkauf-in-die-kueche) |
+| Yoghurt | 7–14 days refrigerated | NSF household guidance from purchase at about 4.4°C; source does not distinguish opened/unopened, so do not invent that field. Sealed retail packs use their MHD. | [NSF cold storage](https://www.nsf.org/consumer-resources/articles/cold-frozen-food-storage) |
+| Hard cheese, such as Swiss | 3–4 weeks refrigerated | NSF purchase-based household guidance, not time from manufacture; opening state unspecified. Retail pack date controls. | [NSF cold storage](https://www.nsf.org/consumer-resources/articles/cold-frozen-food-storage) |
+| Soft cheese, such as Brie | About 1 week refrigerated | NSF purchase-based household guidance; distinguish this profile from hard cheese and follow the retail pack date. | [NSF cold storage](https://www.nsf.org/consumer-resources/articles/cold-frozen-food-storage) |
+| Cottage cheese | About 1 week refrigerated | NSF purchase-based household guidance; storage at about 4.4°C. This is not a generic shelf life for every fresh cheese. | [NSF cold storage](https://www.nsf.org/consumer-resources/articles/cold-frozen-food-storage) |
 
 ### How research affects application logic
 
